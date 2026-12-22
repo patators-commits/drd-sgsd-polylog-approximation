@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Decision Region Determination: Stem-Certificate Lower Bounds, Harmonic Minority Covers, and Linear Single-Blocker Separation"
+  description: >-
+    Machine-checked Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide) of structural foundations and lower bounds for general Decision Region Determination (DRD) with overlapping regions, arbitrary test outcomes, and nonuniform test costs and priors (doi:10.5281/zenodo.25430043). Proves five unconditional theorems in Challenge.lean: (1) exact decision-tree feasibility characterization via full-test equivalence classes; (2) frozen-majority halving (<= |U|/2) for all non-majority outcomes; (3) the Stem-Certificate Lemma extracting a nonempty uncertified survivor set on which every valid decision tree spends strictly more than B whenever no single-region cover exists along the frozen majority path within budget B; (4) existence and exact H_m harmonic approximation of Chvatal's weighted greedy minority set-cover potential; and (5) the Two-Blocker linear separation proving an exact (3/4)|I|(|I|+1) vs. 2|I| (Theta(m) OPT) gap between single-blocker strategies and coordinated DRD trees.
+  authors:
+    - "Aleksei Voskresenskii"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Aleksei Voskresenskii"
+
+classification:
+  arxiv: ['cs.DS', 'math.OC', 'cs.AI']
+  msc2020: ['68W25', '90C27', '68T05']
+
+sources:
+  - title: "Polylogarithmic Approximation for General Decision Region Determination Without Overlap, Arity, or Prior Bounds"
+    authors:
+      - "Aleksei Voskresenskii"
+    id: "https://doi.org/10.5281/zenodo.25430043"
+    type: "paper"
+    location: "Stem-Certificate Lemma, Chvatal Minority Set-Cover Potential, and Two-Blocker Lower Bound"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: >-
+      Formalizes the exact feasibility equivalence, frozen-majority halving, Stem-Certificate
+      lower-bound engine, weighted Chvatal H_m greedy minority-cover guarantee, and the
+      Two-Blocker Theta(m) OPT single-blocker separation theorem.
+  - title: "Near-optimal Bayesian active learning for decision making"
+    authors:
+      - "Shervin Javdani"
+      - "Yuxin Chen"
+      - "Amin Karbasi"
+      - "Andreas Krause"
+      - "J. Andrew Bagnell"
+      - "Siddhartha S. Srinivasa"
+    type: "paper"
+    location: "AISTATS 2014 (PMLR 33:430-438)"
+    relationship: "background"
+    note: "Formulates the Decision Region Determination (DRD) active-testing problem with overlapping decision regions."
+    author_endorsement: "not-contacted" 
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Unconditionally proves all five advertised theorems in Challenge.lean (and additionally proves the 16/3 geometric epoch tail-integration bound and certified phase recursion inside DrdSgsd/Core.lean) using zero sorry, zero native_decide, and only standard Lean axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra"
+        - "claude-opus-5.5"
+        - "gemini-4-carbon"
+      framework: "Cross-Architecture Adversarial Falsification & Quantifier Audit Protocol + Google Antigravity"
+      tool_setup: >-
+        Adversarial multi-model mathematical proof synthesis, automated rational/exact
+        counterexample falsification suite, quantifier court auditing, and complete
+        Lean 4.37.1 + Mathlib v4.37.1 formalization verified via lake comparator
+        (Lean kernel, con-ron, and NanoDa) with zero sorry and zero native_decide.
+      cost:
+        wall_time: "1 day"
+        spend_usd: "subscription-based"
+        hardware: "Linux 12-thread verification node + local Windows workstation"
+      prompting_notes: >-
+        Independent cross-architecture rounds audited candidate theorems against exact
+        counterexamples before pinning statement quantifiers and synthesizing complete
+        sorry-free Lean 4 proofs.
+  spend_usd: "subscription-based"
+  notes: >-
+    Research directed and audited by Aleksei Voskresenskii (ORCID 0009-0001-8385-9704),
+    with complete machine-checked proofs in Lean 4.37.1 + Mathlib v4.37.1.
+
+fidelity:
+  divergences: >-
+    none
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Self-assessed prior to submission under the author's direction: audited every
+    definition and theorem signature in Challenge.lean for non-vacuity and exact
+    quantifier alignment against the cited mathematical sources, verified absence of
+    sorry, native_decide, or custom axioms across all proof modules, and checked
+    definitional compatibility of Challenge.lean and Solution.lean via lake comparator.
+
+alignment:
+  namespace: "DrdSgsd"
+  statements:
+    - source: "Feasibility equivalence via test equivalence classes"
+      lean: "DrdSgsd.feasible_iff_classes"
+      module: "Solution"
+      status: "proved"
+      note: "Proves (exists t, ValidTree t U) iff FeasibleClasses on all tests."
+    - source: "Frozen-majority halving lemma"
+      lean: "DrdSgsd.side_half_of_majority"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |side U e r| <= |U| / 2 for every r != b e."
+    - source: "Stem-Certificate Lemma (doi:10.5281/zenodo.25430043)"
+      lean: "DrdSgsd.stem_certificate"
+      module: "Solution"
+      status: "proved"
+      note: "Proves nonempty uncertified survivors with path cost > B along the B-budget stem."
+    - source: "Weighted Chvatal harmonic minority cover"
+      lean: "DrdSgsd.chvatal_greedy_harmonic_cover"
+      module: "Solution"
+      status: "proved"
+      note: "Proves greedy cover existence and pay G <= H_m * pay P for all B-affordable covers P."
+    - source: "Two-Blocker Theta(m) OPT separation (doi:10.5281/zenodo.25430043)"
+      lean: "DrdSgsd.two_blocker_linear_separation"
+      module: "Solution"
+      status: "proved"
+      note: "Proves exact 2|I| optimal cost vs. exact (3/4)|I|(|I|+1) restricted single-blocker minimum."
+
+acknowledgements: >-
+  Lean 4 (v4.37.1), Mathlib4, leanprover/comparator, and the Palomar Registry maintainers.

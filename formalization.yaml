@@ -2,9 +2,9 @@
 version: "v0.4"
 
 project:
-  name: "Decision Region Determination: Stem-Certificate Lower Bounds, Harmonic Minority Covers, and Linear Single-Blocker Separation"
+  name: "Polylogarithmic Decision Region Determination: Constructive log_2(|U|) H_{|U|} Minimax Trees, 16/3 Epoch Charging, Universal Chvatal Greedy Covers, and Single-Blocker Lower Bounds"
   description: >-
-    Machine-checked Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide) of structural foundations and lower bounds for general Decision Region Determination (DRD) with overlapping regions, arbitrary test outcomes, and nonuniform test costs and priors (doi:10.5281/zenodo.25430043). Proves five unconditional theorems in Challenge.lean: (1) exact decision-tree feasibility characterization via full-test equivalence classes; (2) frozen-majority halving (<= |U|/2) for all non-majority outcomes; (3) the Stem-Certificate Lemma extracting a nonempty uncertified survivor set on which every valid decision tree spends strictly more than B whenever no single-region cover exists along the frozen majority path within budget B; (4) existence and exact H_m harmonic approximation of Chvatal's weighted greedy minority set-cover potential; and (5) the Two-Blocker linear separation proving an exact (3/4)|I|(|I|+1) vs. 2|I| (Theta(m) OPT) gap between single-blocker strategies and coordinated DRD trees.
+    Machine-checked Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide) of polylogarithmic approximation and linear single-blocker lower bounds for general Decision Region Determination (DRD) with overlapping decision regions, arbitrary finite test outcomes, and nonuniform test costs (doi:10.5281/zenodo.25430043). Proves four principal theorems in Challenge.lean: (1) existence and universal H_m harmonic approximation over every execution of Chvatal's weighted greedy minority-cover rule (GreedyCover), together with the greedy obstacle lower-bound contrapositive (NoCheapCover); (2) constructive oblivious synthesis of a single valid DRD decision tree achieving worst-case path cost at most floor(log_2 |U|) * H_{|U|} * B against every valid decision tree of worst-case path cost <= B; (3) expected-cost stem-density progress (4/5 active-mass contraction within spend 4 B) and the 16/3 budget-doubling epoch capped-cost charging inequality 3 * S + 3 * D <= 16 * E[cost]; and (4) an exact (3/4)|I|(|I|+1) vs. 2|I| (Theta(|U|) * OPT) separation proved over the instance-independent single-blocker strategy class SingleBlockerTree.
   authors:
     - "Aleksei Voskresenskii"
   license: "Apache-2.0"
@@ -21,14 +21,15 @@ sources:
       - "Aleksei Voskresenskii"
     id: "https://doi.org/10.5281/zenodo.25430043"
     type: "paper"
-    location: "Stem-Certificate Lemma, Chvatal Minority Set-Cover Potential, and Two-Blocker Lower Bound"
+    location: "Constructive Polylogarithmic DRD Tree, 16/3 Budget-Doubling Epoch Charging, Universal Chvatal Greedy Cover, and Single-Blocker Lower Bound"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     author_endorsement: "participated"
     note: >-
-      Formalizes the exact feasibility equivalence, frozen-majority halving, Stem-Certificate
-      lower-bound engine, weighted Chvatal H_m greedy minority-cover guarantee, and the
-      Two-Blocker Theta(m) OPT single-blocker separation theorem.
+      Formalizes universal H_m approximation for Chvatal's greedy minority-cover rule and
+      its NoCheapCover obstacle test, constructive floor(log_2 |U|) * H_{|U|} minimax DRD
+      tree synthesis, expected-cost stem-density contraction and 16/3 budget-doubling epoch
+      tail charging, and the instance-independent SingleBlockerTree Theta(|U|) OPT separation.
   - title: "Near-optimal Bayesian active learning for decision making"
     authors:
       - "Shervin Javdani"
@@ -41,13 +42,13 @@ sources:
     location: "AISTATS 2014 (PMLR 33:430-438)"
     relationship: "background"
     note: "Formulates the Decision Region Determination (DRD) active-testing problem with overlapping decision regions."
-    author_endorsement: "not-contacted" 
+    author_endorsement: "not-contacted"
 
 related_formalizations: []
 
 status:
   scope: >-
-    Unconditionally proves all five advertised theorems in Challenge.lean (and additionally proves the 16/3 geometric epoch tail-integration bound and certified phase recursion inside DrdSgsd/Core.lean) using zero sorry, zero native_decide, and only standard Lean axioms.
+    Unconditionally proves all four advertised theorems in Challenge.lean using zero sorry, zero native_decide, and only standard Lean axioms.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -98,31 +99,26 @@ review:
 alignment:
   namespace: "DrdSgsd"
   statements:
-    - source: "Feasibility equivalence via test equivalence classes"
-      lean: "DrdSgsd.feasible_iff_classes"
+    - source: "Universal Chvatal greedy H_m minority-cover guarantee and obstacle lower-bound certificate (doi:10.5281/zenodo.25430043)"
+      lean: "DrdSgsd.chvatal_greedy_harmonic_and_obstacle_certificate"
       module: "Solution"
       status: "proved"
-      note: "Proves (exists t, ValidTree t U) iff FeasibleClasses on all tests."
-    - source: "Frozen-majority halving lemma"
-      lean: "DrdSgsd.side_half_of_majority"
+      note: "Proves GreedyCover existence, pay G <= H_m * pay P for EVERY GreedyCover execution G, and the NoCheapCover obstacle contrapositive."
+    - source: "Constructive floor(log_2 |U|) * H_{|U|} minimax DRD decision-tree synthesis (doi:10.5281/zenodo.25430043)"
+      lean: "DrdSgsd.constructive_minimax_drd_polylog_approximation"
       module: "Solution"
       status: "proved"
-      note: "Proves |side U e r| <= |U| / 2 for every r != b e."
-    - source: "Stem-Certificate Lemma (doi:10.5281/zenodo.25430043)"
-      lean: "DrdSgsd.stem_certificate"
+      note: "Constructs an OPT-oblivious valid decision tree t_alg achieving worst-case path cost <= floor(log_2 |U|) * H_{|U|} * B against every valid tree of worst-case path cost <= B."
+    - source: "Expected-cost stem-density contraction and 16/3 budget-doubling epoch tail charging (doi:10.5281/zenodo.25430043)"
+      lean: "DrdSgsd.expected_cost_stem_density_and_epoch_charging"
       module: "Solution"
       status: "proved"
-      note: "Proves nonempty uncertified survivors with path cost > B along the B-budget stem."
-    - source: "Weighted Chvatal harmonic minority cover"
-      lean: "DrdSgsd.chvatal_greedy_harmonic_cover"
+      note: "Proves stem density bound, 4/5 active-mass contraction within spend 4 B, and 3 * S + 3 * D <= 16 * E[cost] across doubling epochs."
+    - source: "Instance-independent SingleBlockerTree Theta(|U|) OPT separation (doi:10.5281/zenodo.25430043)"
+      lean: "DrdSgsd.single_blocker_linear_separation"
       module: "Solution"
       status: "proved"
-      note: "Proves greedy cover existence and pay G <= H_m * pay P for all B-affordable covers P."
-    - source: "Two-Blocker Theta(m) OPT separation (doi:10.5281/zenodo.25430043)"
-      lean: "DrdSgsd.two_blocker_linear_separation"
-      module: "Solution"
-      status: "proved"
-      note: "Proves exact 2|I| optimal cost vs. exact (3/4)|I|(|I|+1) restricted single-blocker minimum."
+      note: "Proves exact 2|I| optimal expected cost vs. exact (3/4)|I|(|I|+1) lower and upper bound over all valid SingleBlockerTree policies."
 
 acknowledgements: >-
   Lean 4 (v4.37.1), Mathlib4, leanprover/comparator, and the Palomar Registry maintainers.

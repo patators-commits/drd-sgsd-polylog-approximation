@@ -1,49 +1,12 @@
-# Decision Region Determination: Stem-Certificate Lower Bounds, Harmonic Minority Covers, and Linear Single-Blocker Separation
+# Polylogarithmic Decision Region Determination (SGSD), Epoch Charging, and Single-Blocker Lower Bounds
 
-[![ORCID 0009-0001-8385-9704](https://img.shields.io/badge/ORCID-0009--0001--8385--9704-a6ce39)](https://orcid.org/0009-0001-8385-9704)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+Machine-checked **Lean 4.37.1** (`Mathlib v4.37.1`, **`0 sorry`**, **`0 native_decide`**) formalization of constructive polylogarithmic approximation, expected-cost epoch tail charging, universal Chvátal greedy minority covers, and linear single-blocker lower bounds for general **Decision Region Determination (DRD)** with overlapping decision regions, arbitrary finite test outcomes, and nonuniform rational test costs.
 
-Machine-checked **Lean 4.37.1 + Mathlib v4.37.1** formalization of structural approximation engines and single-blocker lower bounds for general **Decision Region Determination (DRD)** ([`10.5281/zenodo.25430043`](https://doi.org/10.5281/zenodo.25430043)).
+- **Companion Preprint (Zenodo, `CC-BY-4.0`):** Aleksei Voskresenskii, *"Polylogarithmic Approximation for General Decision Region Determination Without Overlap, Arity, or Prior Bounds"* — [`10.5281/zenodo.25430043`](https://doi.org/10.5281/zenodo.25430043).
 
-- **Author:** Aleksei Voskresenskii ([ORCID `0009-0001-8385-9704`](https://orcid.org/0009-0001-8385-9704))
-- **Companion Preprint:** [`10.5281/zenodo.25430043`](https://doi.org/10.5281/zenodo.25430043)
-- **Toolchain:** `leanprover/lean4:v4.37.1` + `mathlib4` `v4.37.1`
-- **Verification Kernels:** `Lean` (`v4.37.1`), `con-ron`, and `NanoDa` via `lake comparator`
-- **Axioms:** `propext`, `Classical.choice`, `Quot.sound` (`0` `sorry`s in proof modules, `0` `native_decide`)
-- **License:** Apache-2.0
+## Main Formalized Theorems (`Challenge.lean` / `Solution.lean`)
 
----
-
-## Advertised Theorems (`Challenge.lean` / `Solution.lean`)
-
-1. **`DrdSgsd.feasible_iff_classes`** — exact equivalence between decision-tree feasibility and full-test equivalence-class region compatibility.
-2. **`DrdSgsd.side_half_of_majority`** — frozen-majority halving (`≤ |U|/2`) for every minority test outcome.
-3. **`DrdSgsd.stem_certificate`** — **Stem-Certificate Lemma** extracting a nonempty uncertified survivor set on which every valid tree spends `> B`.
-4. **`DrdSgsd.chvatal_greedy_harmonic_cover`** — weighted Chvátal greedy minority-cover existence and `H_m` harmonic cost bound.
-5. **`DrdSgsd.two_blocker_linear_separation`** — exact `2|I|` vs. `(3/4)|I|(|I|+1)` (`Θ(m)·OPT`) separation between coordinated DRD trees and single-blocker strategies.
-
----
-
-## Repository Structure
-
-- `Challenge.lean` — standalone human-auditable statement surface importing only `Mathlib`.
-- `Solution.lean` — exports all proved theorems matching `Challenge.lean` and `comparator.json`.
-- `DrdSgsd/Defs.lean` — shared transparent definitions matching `Challenge.lean` definitionally.
-- `DrdSgsd/Core.lean` — complete machine-checked proof development (`0 sorry`, `0 native_decide`).
-- `DrdSgsd.lean` — top-level bridge connecting `DrdSgsd/Core.lean` to the `Challenge.lean` surface.
-- `comparator.json` — `lake comparator` verification contract.
-- `formalization.yaml` — Palomar `v0.4` formalization metadata.
-
----
-
-## Building and Verifying
-
-```bash
-python3 scripts/check-lean-sources.py
-lake exe cache get
-lake build
-ruby scripts/validate-formalization.rb
-./scripts/verify-comparator.sh
-```
-
-Submissions to Palomar use [https://submit.palomar-registry.org/](https://submit.palomar-registry.org/).
+1. **`DrdSgsd.chvatal_greedy_harmonic_and_obstacle_certificate`** — Defines the explicit step-by-step Chvátal greedy minority-cover relation `GreedyCover` (selecting at every step a `B`-affordable test minimizing `price / |hit|`), proves existence whenever an affordable cover exists, proves the universal harmonic guarantee `pay price G ≤ H_m * pay price P` for **every** `GreedyCover` execution `G` against every `B`-affordable cover `P` (`|s| ≤ m`), and establishes the greedy obstacle contrapositive certifying `NoCheapCover`.
+2. **`DrdSgsd.constructive_minimax_drd_polylog_approximation`** — Constructive synthesis of a single `OPT`-oblivious valid decision tree `t_alg` for any feasible finite DRD instance `(eval, region, price, U)` with overlapping regions and arbitrary outcome arity `R`, proving worst-case path cost `treePath eval price t_alg h ≤ ⌊log₂ |U|⌋ · H_{|U|} · B` simultaneously against **every** valid decision tree `t_opt` of worst-case path cost `≤ B` on `U`.
+3. **`DrdSgsd.expected_cost_stem_density_and_epoch_charging`** — Expected-cost lower-bound and charging engine: under `NoCheapCover` at budget `B`, `t`'s `B`-stem leaves a nonempty uncertified survivor set with path cost `> B` and maximum-density test selection satisfies `price e * (mass(s) - strictPathTail(t, U, B)) ≤ B * mass(hit s e)`, forcing `4/5` active-mass contraction (`5 u ≤ a + 4 x`) within spend `4 B` and bounding total budget-doubling epoch work via `3 S + 3 D ≤ 16 · E[cost(t, U)]` (`D ≥ 0`).
+4. **`DrdSgsd.single_blocker_linear_separation`** — Defines the instance-independent single-blocker strategy rule `SingleBlockerTree eval region U` (permitting only tests `e` that individually certify a valid decision region on at least one target hypothesis `h ∈ U`) and constructs for every finite index set `I` (`|I| ≥ 2`) a DRD instance (`|U| = |I|`) with unrestricted optimal expected cost `2 |I|` while **every** valid `SingleBlockerTree` policy costs at least `(3/4) |I| (|I| + 1)` (attained with equality).

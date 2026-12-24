@@ -3,8 +3,8 @@
   "solution_module": "Solution",
   "theorem_names": [
     "DrdSgsd.chvatal_greedy_harmonic_and_obstacle_certificate",
-    "DrdSgsd.constructive_minimax_drd_polylog_approximation",
-    "DrdSgsd.expected_cost_stem_density_and_epoch_charging",
+    "DrdSgsd.sgsd_minimax_policy_polylog_approximation",
+    "DrdSgsd.sgsd_expected_cost_policy_polylog_approximation",
     "DrdSgsd.single_blocker_linear_separation"
   ],
   "definition_names": [],

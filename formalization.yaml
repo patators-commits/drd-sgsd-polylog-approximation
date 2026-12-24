@@ -2,9 +2,32 @@
 version: "v0.4"
 
 project:
-  name: "Polylogarithmic Decision Region Determination: Constructive log_2(|U|) H_{|U|} Minimax Trees, 16/3 Epoch Charging, Universal Chvatal Greedy Covers, and Single-Blocker Lower Bounds"
+  name: "Polylogarithmic Decision Region Determination: Operational SGSD Minimax and Expected-Cost Policy Guarantees, Universal Chvatal Greedy Covers, and Single-Blocker Lower Bounds"
   description: >-
-    Machine-checked Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide) of polylogarithmic approximation and linear single-blocker lower bounds for general Decision Region Determination (DRD) with overlapping decision regions, arbitrary finite test outcomes, and nonuniform test costs (doi:10.5281/zenodo.25430043). Proves four principal theorems in Challenge.lean: (1) existence and universal H_m harmonic approximation over every execution of Chvatal's weighted greedy minority-cover rule (GreedyCover), together with the greedy obstacle lower-bound contrapositive (NoCheapCover); (2) constructive oblivious synthesis of a single valid DRD decision tree achieving worst-case path cost at most floor(log_2 |U|) * H_{|U|} * B against every valid decision tree of worst-case path cost <= B; (3) expected-cost stem-density progress (4/5 active-mass contraction within spend 4 B) and the 16/3 budget-doubling epoch capped-cost charging inequality 3 * S + 3 * D <= 16 * E[cost]; and (4) an exact (3/4)|I|(|I|+1) vs. 2|I| (Theta(|U|) * OPT) separation proved over the instance-independent single-blocker strategy class SingleBlockerTree.
+    Unconditional Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide)
+    of the operational Stem-Greedy Splitting and Doubling (SGSD) decision-tree policies,
+    universal Chvatal greedy minority-cover obstacle certificates, and linear single-blocker
+    lower bounds for general Decision Region Determination (DRD) with overlapping decision
+    regions, arbitrary finite test outcome alphabets, and nonuniform rational test costs
+    (adapting and formalizing Voskresenskii, doi:10.5281/zenodo.25430043):
+    (1) Existence and universal H_m = sum_{k=1}^m 1/k harmonic approximation over every
+    execution of Chvatal's weighted greedy minority-cover rule (GreedyCover), paired with the
+    greedy obstacle lower-bound contrapositive (NoCheapCover);
+    (2) Operational OPT-oblivious minimax SGSD policy (SgsdMinimaxTree): proves execution
+    existence for every feasible DRD instance and proves that EVERY decision tree produced by
+    SgsdMinimaxTree is valid and achieves worst-case path cost at most
+    floor(log_2 |U|) * H_{|U|} * B against every valid decision tree of worst-case path cost <= B;
+    (3) Operational OPT-oblivious expected-cost SGSD policy (SgsdExpectedTree, Section 3 /
+    Theorem 1 of doi:10.5281/zenodo.25430043): specifies the complete zero-cost/zero-mass
+    preprocessing, budget-doubling and exact beta*-restart phase loop, Step-1 GreedyCover
+    stem termination, and Step-2 maximum weighted minority-density splitting within the 4 B
+    round spend cap, proving execution existence for every feasible DRD instance and proving
+    that EVERY decision tree produced by SgsdExpectedTree is valid and achieves expected query
+    cost 3 * E[cost(t_alg, U)] <= 16 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]
+    (and E[cost(t_alg, U)] <= 7 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]) against
+    every valid decision tree t_opt on U; and
+    (4) Exact (3/4)|I|(|I|+1) vs. 2|I| (Theta(|U|) * OPT) expected-cost separation proved over
+    the instance-independent single-blocker strategy class SingleBlockerTree.
   authors:
     - "Aleksei Voskresenskii"
   license: "Apache-2.0"
@@ -16,21 +39,25 @@ classification:
   msc2020: ['68W25', '90C27', '68T05']
 
 sources:
-  - title: "Polylogarithmic Approximation for General Decision Region Determination Without Overlap, Arity, or Prior Bounds"
+  - title: "A Strongly-Polynomial Polylogarithmic Approximation Algorithm for Decision Region Determination"
     authors:
       - "Aleksei Voskresenskii"
     id: "https://doi.org/10.5281/zenodo.25430043"
     type: "paper"
-    location: "Constructive Polylogarithmic DRD Tree, 16/3 Budget-Doubling Epoch Charging, Universal Chvatal Greedy Cover, and Single-Blocker Lower Bound"
-    relationship: "formalizes"
+    location: "Zenodo Preprint doi:10.5281/zenodo.25430043 (December 20, 2026), Sections 1-3 (Lemma 1, Lemma 2, and Theorem 1)"
+    relationship: "adapts"
     license: "CC-BY-4.0"
     author_endorsement: "participated"
     note: >-
-      Formalizes universal H_m approximation for Chvatal's greedy minority-cover rule and
-      its NoCheapCover obstacle test, constructive floor(log_2 |U|) * H_{|U|} minimax DRD
-      tree synthesis, expected-cost stem-density contraction and 16/3 budget-doubling epoch
-      tail charging, and the instance-independent SingleBlockerTree Theta(|U|) OPT separation.
-  - title: "Near-optimal Bayesian active learning for decision making"
+      Formalizes the operational Stem-Greedy Splitting and Doubling (SGSD) expected-cost policy
+      and Theorem 1 of the companion preprint (with exact rational harmonic numbers
+      harmonic m = sum_{k=1}^m 1/k in place of 1 + ln m, sharpening 7 * (6 + ln m) * floor(log_2 m)
+      to (16/3) * (5 + harmonic m) * floor(log_2 m) <= 7 * (5 + harmonic m) * floor(log_2 m)),
+      alongside Lemma 1 (GreedyCover / NoCheapCover), the companion minimax policy SgsdMinimaxTree,
+      and the Section 1 single-blocker Theta(|U|) * OPT separation (SingleBlockerTree). Corollary 1
+      (combining SGSD with Phase 1 of Navidi-Kambadur-Nagarajan 2020) and asymptotic RAM runtime
+      operation counts are outside the scope of Challenge.lean.
+  - title: "Near optimal Bayesian active learning for decision making"
     authors:
       - "Shervin Javdani"
       - "Yuxin Chen"
@@ -39,16 +66,51 @@ sources:
       - "J. Andrew Bagnell"
       - "Siddhartha S. Srinivasa"
     type: "paper"
-    location: "AISTATS 2014 (PMLR 33:430-438)"
+    location: "Proceedings of the 17th International Conference on Artificial Intelligence and Statistics (AISTATS), PMLR 33:430-438, 2014"
     relationship: "background"
     note: "Formulates the Decision Region Determination (DRD) active-testing problem with overlapping decision regions."
     author_endorsement: "not-contacted"
+  - title: "Adaptive submodular ranking and routing"
+    authors:
+      - "Fatemeh Navidi"
+      - "Prabhanjan Kambadur"
+      - "Viswanath Nagarajan"
+    id: "https://doi.org/10.1287/opre.2019.1895"
+    type: "paper"
+    location: "Operations Research, Vol. 68, No. 3, pp. 856-877, 2020"
+    relationship: "background"
+    note: "Establishes the prior O(log m + min{d, r log d}) polynomial-time approximation for DRD and poses whether polynomial dependence on (r, d) can be improved."
+    author_endorsement: "not-contacted"
+  - title: "A greedy heuristic for the set-covering problem"
+    authors:
+      - "Vasek Chvatal"
+    id: "https://doi.org/10.1287/moor.4.3.233"
+    type: "paper"
+    location: "Mathematics of Operations Research, Vol. 4, No. 3, pp. 233-235, 1979"
+    relationship: "background"
+    note: "Foundational weighted greedy set-cover H_m approximation used in GreedyCover."
+    author_endorsement: "not-applicable"
 
 related_formalizations: []
 
 status:
   scope: >-
-    Unconditionally proves all four advertised theorems in Challenge.lean using zero sorry, zero native_decide, and only standard Lean axioms.
+    Complete sorry-free formalization of all four advertised theorems in Challenge.lean using only
+    standard Lean axioms [propext, Classical.choice, Quot.sound]:
+    (1) chvatal_greedy_harmonic_and_obstacle_certificate proves GreedyCover existence, universal
+    H_m approximation across every GreedyCover execution, and the NoCheapCover obstacle test;
+    (2) sgsd_minimax_policy_polylog_approximation specifies the OPT-oblivious frozen-majority
+    greedy minimax tree-building rule SgsdMinimaxTree, proves execution existence, and proves the
+    floor(log_2 |U|) * H_{|U|} * B worst-case path-cost guarantee for every output tree of the rule;
+    (3) sgsd_expected_cost_policy_polylog_approximation specifies the complete OPT-oblivious
+    expected-cost SGSD tree-building policy SgsdExpectedTree (zero-cost and zero-mass splitting,
+    budget doubling with exact beta*-restarts, Step-1 greedy stem-cover termination, and Step-2
+    maximum weighted minority-density splitting within spend cap 4 B), proves execution existence,
+    and proves validity plus 3 * E[cost(t_alg, U)] <= 16 * (5 + H_{|U|}) * floor(log_2 |U|) *
+    E[cost(t_opt, U)] (and <= 7 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]) for every
+    output tree of SgsdExpectedTree against every valid comparison tree t_opt; and
+    (4) single_blocker_linear_separation proves exact 2|I| optimal expected cost vs. exact
+    (3/4)|I|(|I|+1) lower and upper bounds over all valid SingleBlockerTree policies.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -74,9 +136,9 @@ automation:
         spend_usd: "subscription-based"
         hardware: "Linux 12-thread verification node + local Windows workstation"
       prompting_notes: >-
-        Independent cross-architecture rounds audited candidate theorems against exact
-        counterexamples before pinning statement quantifiers and synthesizing complete
-        sorry-free Lean 4 proofs.
+        Independent cross-architecture rounds audited candidate theorems and operational
+        policy predicates against triviality and exact counterexamples before synthesizing
+        complete sorry-free Lean 4 proofs.
   spend_usd: "subscription-based"
   notes: >-
     Research directed and audited by Aleksei Voskresenskii (ORCID 0009-0001-8385-9704),
@@ -84,41 +146,52 @@ automation:
 
 fidelity:
   divergences: >-
-    none
+    (1) Test prices and prior hypothesis weights are formalized over exact rationals Q (without
+    requiring weight normalization sum w = 1, since the expected-cost objective and approximation
+    inequality are homogeneous in weight), and exact rational harmonic numbers
+    harmonic m = sum_{k=1}^m 1/k replace the real upper bound 1 + ln m of doi:10.5281/zenodo.25430043,
+    yielding the sharper constant (16/3) * (5 + harmonic |U|) * floor(log_2 |U|) (alongside the
+    corollary 7 * (5 + harmonic |U|) * floor(log_2 |U|)).
+    (2) Both SgsdMinimaxTree and SgsdExpectedTree are formalized as tie-agnostic inductive
+    execution relations (proving both existence of an execution and the approximation bound for
+    EVERY execution regardless of tie-breaking among equal-count majorities, equal-ratio greedy
+    tests, or equal-cost candidate covers).
+    (3) Corollary 1 (hybrid composition with Navidi-Kambadur-Nagarajan 2020 Phase 1) and RAM
+    time-complexity accounting from doi:10.5281/zenodo.25430043 are not included in Challenge.lean.
 
 review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Self-assessed prior to submission under the author's direction: audited every
-    definition and theorem signature in Challenge.lean for non-vacuity and exact
-    quantifier alignment against the cited mathematical sources, verified absence of
-    sorry, native_decide, or custom axioms across all proof modules, and checked
+    Human author self-assessment by Aleksei Voskresenskii (no external human peer review prior to
+    submission): audited every operational policy definition and theorem signature in Challenge.lean
+    for OPT-obliviousness, non-vacuity, and exact scope alignment against doi:10.5281/zenodo.25430043,
+    verified absence of sorry, native_decide, or custom axioms across all proof modules, and checked
     definitional compatibility of Challenge.lean and Solution.lean via lake comparator.
 
 alignment:
   namespace: "DrdSgsd"
   statements:
-    - source: "Universal Chvatal greedy H_m minority-cover guarantee and obstacle lower-bound certificate (doi:10.5281/zenodo.25430043)"
+    - source: "Voskresenskii (doi:10.5281/zenodo.25430043, Section 2 & Lemma 1: Chvatal greedy minority cover and obstacle lower-bound certificate)"
       lean: "DrdSgsd.chvatal_greedy_harmonic_and_obstacle_certificate"
       module: "Solution"
       status: "proved"
-      note: "Proves GreedyCover existence, pay G <= H_m * pay P for EVERY GreedyCover execution G, and the NoCheapCover obstacle contrapositive."
-    - source: "Constructive floor(log_2 |U|) * H_{|U|} minimax DRD decision-tree synthesis (doi:10.5281/zenodo.25430043)"
-      lean: "DrdSgsd.constructive_minimax_drd_polylog_approximation"
+      note: "Proves GreedyCover existence, pay G <= H_m * pay P for every GreedyCover execution G, and the NoCheapCover obstacle contrapositive."
+    - source: "Voskresenskii (doi:10.5281/zenodo.25430043, operational minimax SGSD tree-building policy)"
+      lean: "DrdSgsd.sgsd_minimax_policy_polylog_approximation"
       module: "Solution"
       status: "proved"
-      note: "Constructs an OPT-oblivious valid decision tree t_alg achieving worst-case path cost <= floor(log_2 |U|) * H_{|U|} * B against every valid tree of worst-case path cost <= B."
-    - source: "Expected-cost stem-density contraction and 16/3 budget-doubling epoch tail charging (doi:10.5281/zenodo.25430043)"
-      lean: "DrdSgsd.expected_cost_stem_density_and_epoch_charging"
+      note: "Proves existence of an OPT-oblivious SgsdMinimaxTree execution and proves validity and worst-case path cost <= floor(log_2 |U|) * H_{|U|} * B for every SgsdMinimaxTree output."
+    - source: "Voskresenskii (doi:10.5281/zenodo.25430043, Section 3, Lemma 2 & Theorem 1: operational expected-cost SGSD policy)"
+      lean: "DrdSgsd.sgsd_expected_cost_policy_polylog_approximation"
       module: "Solution"
       status: "proved"
-      note: "Proves stem density bound, 4/5 active-mass contraction within spend 4 B, and 3 * S + 3 * D <= 16 * E[cost] across doubling epochs."
-    - source: "Instance-independent SingleBlockerTree Theta(|U|) OPT separation (doi:10.5281/zenodo.25430043)"
+      note: "Proves existence of an OPT-oblivious SgsdExpectedTree execution and proves validity and 3 * E[cost(t_alg, U)] <= 16 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)] (and <= 7 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]) for every SgsdExpectedTree output."
+    - source: "Voskresenskii (doi:10.5281/zenodo.25430043, Section 1: single-blocker Theta(|U|) * OPT separation)"
       lean: "DrdSgsd.single_blocker_linear_separation"
       module: "Solution"
       status: "proved"
-      note: "Proves exact 2|I| optimal expected cost vs. exact (3/4)|I|(|I|+1) lower and upper bound over all valid SingleBlockerTree policies."
+      note: "Proves exact 2|I| unrestricted optimal expected cost vs. exact (3/4)|I|(|I|+1) lower and upper bound over all valid SingleBlockerTree policies."
 
 acknowledgements: >-
   Lean 4 (v4.37.1), Mathlib4, leanprover/comparator, and the Palomar Registry maintainers.

@@ -183,9 +183,12 @@ inductive SgsdStage (H E R J : Type) where
   a query and hand `U` to `.phase W₀ B U`);
 - `.round W₀ B τ U`: checks the pre-query Step-2 spend threshold `τ < 4 * B` before each step (so
   querying a `B`-affordable test in Step 2 can bring accumulated round spending `τ + price e` above
-  `4 * B`, up to `5 * B`); when `τ < 4 * B`, chooses a majority map `b` on `U`, runs Step 1
-  (`GreedyCover` of cost `≤ H_m * B`, entering `.stitch`) whenever available, parks to
-  `.phase W₀ B U` if `ParkedAt` holds under `b`, or executes Step 2 by querying a `B`-affordable
+  `4 * B`, up to `5 * B`); when `τ < 4 * B`, chooses a majority map `b` on `U`, requires Step 1
+  (`round_step1`, entering `.stitch` with a `GreedyCover` of cost `≤ H_m * B`) whenever
+  `Step1Available` holds under `b` (i.e. whenever **any** tied `GreedyCover` execution for some
+  region `j` meets the `H_m * B` cost cap, so Step 2 is blocked by `¬ Step1Available` even if
+  another tied `GreedyCover` choice exceeds `H_m * B`), parks to `.phase W₀ B U` if `ParkedAt`
+  holds under `b`, or executes Step 2 (when `¬ Step1Available`) by querying any `B`-affordable
   test `e` maximizing `mass(hit) / price` (dispatching minority outcomes `r ≠ b e` of size
   `≤ |W₀| / 2` to `.tree` and continuing on `keep eval b U e` at `τ + price e`), and hands `U` to
   `.phase W₀ B U` once `4 * B ≤ τ`. -/

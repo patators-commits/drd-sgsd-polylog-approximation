@@ -22,8 +22,10 @@ project:
     preprocessing, budget-doubling and exact beta*-restart phase loop (where restart-budget
     activity not-ParkedAt at B and parkedness on [2a, B) are evaluated relative to the phase's
     chosen majority map b, while the round chooses a majority map anew so an equal-count tie
-    choice can immediately park the round without issuing a query), Step-1 GreedyCover stem
-    termination, and Step-2 maximum weighted minority-density splitting under the pre-query
+    choice can immediately park the round without issuing a query), existential Step-1 GreedyCover
+    stem termination (requiring Step 1 whenever ANY tied GreedyCover execution meets the H_m * B
+    cost cap, as round_step2 is gated by not-Step1Available), and Step-2 maximum weighted
+    minority-density splitting under the pre-query
     spend threshold tau < 4 B checked before each Step-2 query (allowing a final B-affordable
     query to bring round spending up to 5 B), proving execution existence for every feasible
     finite DRD instance and proving that EVERY decision tree produced by SgsdExpectedTree is
@@ -114,7 +116,8 @@ status:
     budget doubling with exact beta*-restarts where restart-budget activity not-ParkedAt at B and
     parkedness on [2a, B) are evaluated relative to the phase's chosen majority map b while the
     round may choose a tied majority map anew and immediately park without issuing a query,
-    Step-1 greedy stem-cover termination, and Step-2 maximum weighted minority-density splitting
+    existential Step-1 greedy stem-cover termination required whenever ANY tied GreedyCover run
+    meets the H_m * B cost cap, and Step-2 maximum weighted minority-density splitting
     with pre-query spend threshold tau < 4 B checked before each Step-2 query, so adding a
     B-affordable query can raise round spending up to 5 B), proves execution existence on every
     feasible finite DRD instance, and proves validity plus
@@ -167,14 +170,21 @@ fidelity:
     harmonic m = sum_{k=1}^m 1/k replace the real upper bound 1 + ln m of doi:10.5281/zenodo.25430043,
     yielding the sharper constant (16/3) * (5 + harmonic |U|) * floor(log_2 |U|) (alongside the
     corollary 7 * (5 + harmonic |U|) * floor(log_2 |U|)).
-    (2) Both SgsdMinimaxTree and SgsdExpectedTree are formalized as tie-agnostic inductive
-    execution relations (proving both existence of an execution and the approximation bound for
-    EVERY execution regardless of tie-breaking among equal-count majorities, equal-ratio greedy
-    tests, or equal-cost candidate covers; in SgsdExec.round, restart-budget activity not-ParkedAt
-    at B and parkedness on [2a, B) are checked relative to the phase's chosen majority map b,
-    while the round selects a majority map anew—so an equal-count tie can immediately park a round
-    without issuing a query—and Step-2 checks the pre-query threshold tau < 4 B before each query,
-    allowing a final B-affordable test to bring round spending up to 5 B).
+    (2) SgsdMinimaxTree and SgsdExpectedTree are formalized as inductive execution relations
+    proving both existence of an execution and the approximation bound for every valid execution of
+    those relations. In SgsdMinimaxTree, tie-breaking is arbitrary among equal-count majorities,
+    equal-ratio GreedyCover steps, and candidate covers meeting the cost cap. In SgsdExpectedTree
+    (SgsdExec.round), tie-breaking is arbitrary among equal-count majorities, among Step-1
+    GreedyCover runs that meet the H_m * B cost cap, and among equal-ratio Step-2 splitting tests,
+    HOWEVER Step 1 is gated existentially by Step1Available (round_step2 requires
+    not-Step1Available): Step 1 is required whenever ANY tied GreedyCover execution for the chosen
+    round majority map b meets the H_m * B cost cap (the policy cannot proceed to Step 2 merely
+    because one chosen tied GreedyCover run exceeded H_m * B when another tied GreedyCover run
+    costs <= H_m * B). In addition, restart-budget activity not-ParkedAt at B and parkedness on
+    [2a, B) are checked relative to the phase's chosen majority map b while the round selects a
+    majority map anew (so an equal-count tie can immediately park a round without issuing a query),
+    and Step 2 checks the pre-query threshold tau < 4 B before each query, allowing a final
+    B-affordable test to bring round spending up to 5 B.
     (3) In single_blocker_linear_separation, the witness DRD instance (H, E, Bool, J) has finite
     target support U : Finset H (|U| = |I|) without requiring Fintype instances on (H, E, J);
     expected costs are summed over U (treeExpectedCost eval price weight . U), while both

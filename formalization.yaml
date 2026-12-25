@@ -19,15 +19,22 @@ project:
     floor(log_2 |U|) * H_{|U|} * B against every valid decision tree of worst-case path cost <= B;
     (3) Operational OPT-oblivious expected-cost SGSD policy (SgsdExpectedTree, Section 3 /
     Theorem 1 of doi:10.5281/zenodo.25430043): specifies the complete zero-cost/zero-mass
-    preprocessing, budget-doubling and exact beta*-restart phase loop, Step-1 GreedyCover
-    stem termination, and Step-2 maximum weighted minority-density splitting within the 4 B
-    round spend cap, proving execution existence for every feasible DRD instance and proving
-    that EVERY decision tree produced by SgsdExpectedTree is valid and achieves expected query
-    cost 3 * E[cost(t_alg, U)] <= 16 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]
+    preprocessing, budget-doubling and exact beta*-restart phase loop (where restart-budget
+    activity not-ParkedAt at B and parkedness on [2a, B) are evaluated relative to the phase's
+    chosen majority map b, while the round chooses a majority map anew so an equal-count tie
+    choice can immediately park the round without issuing a query), Step-1 GreedyCover stem
+    termination, and Step-2 maximum weighted minority-density splitting under the pre-query
+    spend threshold tau < 4 B checked before each Step-2 query (allowing a final B-affordable
+    query to bring round spending up to 5 B), proving execution existence for every feasible
+    finite DRD instance and proving that EVERY decision tree produced by SgsdExpectedTree is
+    valid and achieves expected query cost
+    3 * E[cost(t_alg, U)] <= 16 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]
     (and E[cost(t_alg, U)] <= 7 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]) against
     every valid decision tree t_opt on U; and
-    (4) Exact (3/4)|I|(|I|+1) vs. 2|I| (Theta(|U|) * OPT) expected-cost separation proved over
-    the instance-independent single-blocker strategy class SingleBlockerTree.
+    (4) Exact (3/4)|I|(|I|+1) vs. 2|I| (Theta(|U|) * OPT) U-summed expected-cost separation on a
+    DRD instance with finite target support U (|U| = |I|) and Boolean outcomes, proved when both
+    unrestricted trees and SingleBlockerTree policies are required to be globally valid on every
+    hypothesis h : H (including hypotheses outside U).
   authors:
     - "Aleksei Voskresenskii"
   license: "Apache-2.0"
@@ -104,13 +111,21 @@ status:
     floor(log_2 |U|) * H_{|U|} * B worst-case path-cost guarantee for every output tree of the rule;
     (3) sgsd_expected_cost_policy_polylog_approximation specifies the complete OPT-oblivious
     expected-cost SGSD tree-building policy SgsdExpectedTree (zero-cost and zero-mass splitting,
-    budget doubling with exact beta*-restarts, Step-1 greedy stem-cover termination, and Step-2
-    maximum weighted minority-density splitting within spend cap 4 B), proves execution existence,
-    and proves validity plus 3 * E[cost(t_alg, U)] <= 16 * (5 + H_{|U|}) * floor(log_2 |U|) *
-    E[cost(t_opt, U)] (and <= 7 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]) for every
-    output tree of SgsdExpectedTree against every valid comparison tree t_opt; and
-    (4) single_blocker_linear_separation proves exact 2|I| optimal expected cost vs. exact
-    (3/4)|I|(|I|+1) lower and upper bounds over all valid SingleBlockerTree policies.
+    budget doubling with exact beta*-restarts where restart-budget activity not-ParkedAt at B and
+    parkedness on [2a, B) are evaluated relative to the phase's chosen majority map b while the
+    round may choose a tied majority map anew and immediately park without issuing a query,
+    Step-1 greedy stem-cover termination, and Step-2 maximum weighted minority-density splitting
+    with pre-query spend threshold tau < 4 B checked before each Step-2 query, so adding a
+    B-affordable query can raise round spending up to 5 B), proves execution existence on every
+    feasible finite DRD instance, and proves validity plus
+    3 * E[cost(t_alg, U)] <= 16 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]
+    (and <= 7 * (5 + H_{|U|}) * floor(log_2 |U|) * E[cost(t_opt, U)]) for every output tree of
+    SgsdExpectedTree against every valid comparison tree t_opt; and
+    (4) single_blocker_linear_separation constructs a DRD instance with finite target support U
+    (|U| = |I|) and Boolean outcomes and proves exact 2|I| optimal U-summed expected cost
+    (treeExpectedCost eval price weight . U) vs. exact (3/4)|I|(|I|+1) U-summed lower and upper
+    bounds when both unrestricted trees and SingleBlockerTree policies must return a valid region
+    for every hypothesis h : H (including hypotheses outside U).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -155,8 +170,17 @@ fidelity:
     (2) Both SgsdMinimaxTree and SgsdExpectedTree are formalized as tie-agnostic inductive
     execution relations (proving both existence of an execution and the approximation bound for
     EVERY execution regardless of tie-breaking among equal-count majorities, equal-ratio greedy
-    tests, or equal-cost candidate covers).
-    (3) Corollary 1 (hybrid composition with Navidi-Kambadur-Nagarajan 2020 Phase 1) and RAM
+    tests, or equal-cost candidate covers; in SgsdExec.round, restart-budget activity not-ParkedAt
+    at B and parkedness on [2a, B) are checked relative to the phase's chosen majority map b,
+    while the round selects a majority map anew—so an equal-count tie can immediately park a round
+    without issuing a query—and Step-2 checks the pre-query threshold tau < 4 B before each query,
+    allowing a final B-affordable test to bring round spending up to 5 B).
+    (3) In single_blocker_linear_separation, the witness DRD instance (H, E, Bool, J) has finite
+    target support U : Finset H (|U| = |I|) without requiring Fintype instances on (H, E, J);
+    expected costs are summed over U (treeExpectedCost eval price weight . U), while both
+    comparison classes require global validity on all hypotheses h : H (including hypotheses
+    outside U).
+    (4) Corollary 1 (hybrid composition with Navidi-Kambadur-Nagarajan 2020 Phase 1) and RAM
     time-complexity accounting from doi:10.5281/zenodo.25430043 are not included in Challenge.lean.
 
 review:
@@ -191,7 +215,7 @@ alignment:
       lean: "DrdSgsd.single_blocker_linear_separation"
       module: "Solution"
       status: "proved"
-      note: "Proves exact 2|I| unrestricted optimal expected cost vs. exact (3/4)|I|(|I|+1) lower and upper bound over all valid SingleBlockerTree policies."
+      note: "On a DRD instance with finite target support U (|U| = |I|) and Boolean outcomes, proves exact 2|I| unrestricted optimal U-summed expected cost vs. exact (3/4)|I|(|I|+1) U-summed lower and upper bound when both comparison classes require global validity on every hypothesis h : H (including hypotheses outside U)."
 
 acknowledgements: >-
   Lean 4 (v4.37.1), Mathlib4, leanprover/comparator, and the Palomar Registry maintainers.

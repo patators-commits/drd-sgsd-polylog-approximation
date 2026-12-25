@@ -175,14 +175,20 @@ inductive SgsdStage (H E R J : Type) where
 - `.tree W`: preprocesses covered, zero-cost-splittable, and zero-weight subproblems, then enters
   `.phase W 0 W`;
 - `.phase W₀ a U`: exits to `.leaf` or next-phase `.tree U` once `U` is covered, halved
-  (`|U| ≤ |W₀| / 2`), or zero-weight; otherwise advances budget `B ≥ 2 * a` (`B > 0`) via doubling
-  or exact `β*`-restart (with `ParkedAt` holding on `[2 * a, B)`) and enters `.round W₀ B 0 U`;
-- `.round W₀ B τ U`: within Step-2 round spend cap `τ < 4 * B`, runs Step 1 (`GreedyCover` of
-  cost `≤ H_m * B`, entering `.stitch`) whenever available, parks to `.phase W₀ B U` if no
-  `B`-affordable test splits positive minority weight, or executes Step 2 by querying a
-  `B`-affordable test `e` maximizing `mass(hit) / price` (dispatching minority outcomes `r ≠ b e`
-  of size `≤ |W₀| / 2` to `.tree` and continuing the round on `keep eval b U e` at `τ + price e`),
-  handing `U` to `.phase W₀ B U` once `4 * B ≤ τ`. -/
+  (`|U| ≤ |W₀| / 2`), or zero-weight; otherwise chooses a majority map `b` on `U`, advances budget
+  `B ≥ 2 * a` (`B > 0`) to a threshold that is active (`¬ ParkedAt`) relative to that phase
+  majority map `b` while `ParkedAt` holds relative to `b` across `[2 * a, B)`, and enters
+  `.round W₀ B 0 U` (because `.round` does not carry `b` in its state and may select a tied
+  majority map anew, a fresh tie choice in `.round` can immediately park the round without issuing
+  a query and hand `U` to `.phase W₀ B U`);
+- `.round W₀ B τ U`: checks the pre-query Step-2 spend threshold `τ < 4 * B` before each step (so
+  querying a `B`-affordable test in Step 2 can bring accumulated round spending `τ + price e` above
+  `4 * B`, up to `5 * B`); when `τ < 4 * B`, chooses a majority map `b` on `U`, runs Step 1
+  (`GreedyCover` of cost `≤ H_m * B`, entering `.stitch`) whenever available, parks to
+  `.phase W₀ B U` if `ParkedAt` holds under `b`, or executes Step 2 by querying a `B`-affordable
+  test `e` maximizing `mass(hit) / price` (dispatching minority outcomes `r ≠ b e` of size
+  `≤ |W₀| / 2` to `.tree` and continuing on `keep eval b U e` at `τ + price e`), and hands `U` to
+  `.phase W₀ B U` once `4 * B ≤ τ`. -/
 inductive SgsdExec {H E R J : Type} [DecidableEq R]
     (eval : E → H → R) (region : J → H → Prop) (price : E → ℚ) (weight : H → ℚ) (m : ℕ) :
     SgsdStage H E R J → DecisionTree E R J → Prop where
@@ -407,11 +413,17 @@ theorem sgsd_expected_cost_policy_polylog_approximation
   sorry
 
 /-- **Single-Blocker Linear Separation (`(3/4)|I|(|I|+1)` vs. `2|I|`, `Θ(|U|) · OPT`)**:
-for every finite index type `I` with `2 ≤ |I|`, there exists a finite DRD instance
-`(H, E, Bool, J)` with target support `U` (`|U| = |I|`) such that unrestricted coordinated DRD
-attains optimal expected cost `2 * |I|`, whereas **every** valid decision tree obeying the
-instance-independent single-blocker rule `SingleBlockerTree eval region U` has expected cost at
-least `(3 / 4) * |I| * (|I| + 1)`, attained with equality by an explicit single-blocker tree. -/
+for every finite index type `I` with `2 ≤ |I|`, there exists a DRD instance `(H, E, Bool, J)` with
+finite target support `U : Finset H` (`|U| = |I|`) and Boolean outcomes such that, when expected
+query costs are summed over `U` (`treeExpectedCost eval price weight · U`) and **both** comparison
+classes require **global validity across every hypothesis `h : H`, including hypotheses outside
+`U`** (`∀ h : H, region (treeAnswer eval · h) h`):
+(1) unrestricted globally valid decision trees attain exact optimal `U`-summed expected cost
+`2 * |I|`; whereas
+(2) **every** globally valid decision tree obeying the instance-independent single-blocker rule
+`SingleBlockerTree eval region U` incurs `U`-summed expected cost at least
+`(3 / 4) * |I| * (|I| + 1)`, attained with equality by an explicit globally valid single-blocker
+tree. -/
 theorem single_blocker_linear_separation (I : Type) [Fintype I] [DecidableEq I]
     (hn : 2 ≤ Fintype.card I) :
     ∃ (H E J : Type) (eval : E → H → Bool) (region : J → H → Prop)
